@@ -1,98 +1,86 @@
-# Compte Bancaire Microservice
+# eBank : DevSecOps et sécurisation de la chaîne d'approvisionnement logicielle
 
-* **Étudiante :** Majri Salma Master SDIA 2
-* **Encadrant :** Prof. Mohamed Youssfi
-* Activité Pratique N°1 - Implémentation d'un micro service avec spring boot
+![Java](https://img.shields.io/badge/Java-17-ED8B00?style=flat-square&logo=openjdk&logoColor=white)
+![Spring Boot](https://img.shields.io/badge/Spring_Boot-3.2.5-6DB33F?style=flat-square&logo=springboot&logoColor=white)
+![Maven](https://img.shields.io/badge/Maven-Build-C71A36?style=flat-square&logo=apachemaven&logoColor=white)
+![H2](https://img.shields.io/badge/H2-Database-09476B?style=flat-square)
+![GraphQL](https://img.shields.io/badge/GraphQL-API-E10098?style=flat-square&logo=graphql&logoColor=white)
+![Swagger](https://img.shields.io/badge/Swagger-OpenAPI-85EA2D?style=flat-square&logo=swagger&logoColor=black)
+![JUnit 5](https://img.shields.io/badge/JUnit-5-25A162?style=flat-square&logo=junit5&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-Container-2496ED?style=flat-square&logo=docker&logoColor=white)
+![GitHub Actions](https://img.shields.io/badge/GitHub_Actions-%C3%80_venir-lightgrey?style=flat-square&logo=githubactions&logoColor=white)
 
-Application Spring Boot complète pour la gestion de comptes bancaires et de clients, développée pas à pas avec persistance JPA, API RESTful, documentation Swagger, projections Spring Data REST, et API GraphQL.
+**Université Hassan II de Casablanca**
+**École Normale Supérieure de l'Enseignement Technique (ENSET) Mohammedia**
 
-## Table des Matières
-1. [Description du Projet](#description-du-projet)
-2. [Technologies Utilisées](#technologies-utilisées)
-3. [Architecture et Étapes de Réalisation](#architecture-et-étapes-de-réalisation)
-4. [Tests des API REST (Postman & Swagger)](#tests-des-api-rest-postman--swagger)
-5. [Projections Spring Data REST](#projections-spring-data-rest)
-6. [API GraphQL & Gestion des Erreurs](#api-graphql--gestion-des-erreurs)
+| | |
+| --- | --- |
+| **Filière** | Master Systèmes Distribués et Intelligence Artificielle (SDIA) |
+| **Module** | Sécurité des applications |
+| **Projet** | Projet de module N° 2 |
+| **Réalisé par** | Salma Majri et Fatima Zahra Massane |
+| **Encadré par** | Pr. Abdelmajid BOUSSELHAM |
+| **Année universitaire** | 2026-2027 |
 
----
+## Présentation
 
-## 1. Description du Projet
-Ce projet consiste en la création d'un microservice bancaire permettant de gérer des comptes et des clients. Il met en œuvre les bonnes pratiques de développement avec Spring Boot, l'exposition de services REST et GraphQL, ainsi que la gestion centralisée des exceptions.
+eBank est une application de gestion de comptes bancaires. Elle sert de support à la mise en place d'un processus DevSecOps : contrôles de sécurité automatisés, sécurisation des dépendances, de l'image Docker et des artefacts logiciels.
 
----
+## Fonctionnalités
 
-## 2. Technologies Utilisées
-* Java / Spring Boot
-* Spring Data JPA (Hibernate)
-* Base de données H2 (In-memory)
-* Lombok
-* Springdoc OpenAPI / Swagger UI
-* Spring GraphQL
+- Créer, consulter, modifier et supprimer des comptes bancaires (API REST)
+- Consulter et gérer les comptes via GraphQL
+- Refuser un solde négatif à la création d'un compte
+- Documenter et tester l'API avec Swagger UI
 
----
+## Installation et exécution
 
-## 3. Architecture et Étapes de Réalisation
-1. Création du projet Spring Boot avec les dépendances Web, Spring Data JPA, H2 et Lombok.
-2. Création de l'entité JPA `BankAccount` et de l'entité `Customer`.
-3. Création des interfaces `BankAccountRepository` et `CustomerRepository` basées sur Spring Data.
-4. Implémentation des DTOs, des mappers et de la couche service (métier).
-5. Exposition des API RESTful et configuration de la documentation Swagger.
-6. Intégration de Spring Data REST avec l'utilisation de projections.
-7. Développement de l'API GraphQL pour les requêtes et mutations avec gestion personnalisée des erreurs.
+Prérequis : Java 17, Git et Docker (facultatif).
 
----
+```bash
+git clone https://github.com/Salma-Majri/ebank-devsecops.git
+cd ebank-devsecops
+./mvnw test
+./mvnw spring-boot:run
+```
 
-## 4. Tests des API REST & Documentation
+Sous Windows, remplacer `./mvnw` par `.\mvnw.cmd`.
 
-### Test via Postman (Création et Consultation)
-* **Création d'un compte (POST) :** Envoi d'une requête JSON à l'endpoint `/bankAccounts` pour enregistrer un nouveau compte.
-* **Consultation des comptes (GET) :** Récupération de la liste de tous les comptes enregistrés.
+Avec Docker :
 
-| Création de Compte (POST) | Liste des Comptes (GET) |
-| :---: | :---: |
-| ![Création de compte](images/1.png) | ![Liste des comptes](images/2.png) |
+```bash
+docker build -t ebank .
+docker run --rm -p 8081:8081 ebank
+```
 
-### Documentation Swagger UI & OpenAPI
-L'interface Swagger permet de visualiser et d'interagir directement avec les endpoints REST du microservice.
+## Accès
 
-| Documentation OpenAPI (JSON) | Interface Swagger UI |
-| :---: | :---: |
-| ![API Docs](images/3.png) | ![Swagger UI List](images/4.png) |
+| Service | URL |
+| --- | --- |
+| Swagger UI | http://localhost:8081/swagger-ui.html |
+| API REST | http://localhost:8081/api/bankAccounts |
+| GraphiQL | http://localhost:8081/graphiql |
+| Console H2 (JDBC : `jdbc:h2:mem:account-db`, utilisateur `sa`) | http://localhost:8081/h2-console |
 
-* **Détails d'un compte via Swagger :**
+## Endpoints REST
 
-| Consultation par ID (Swagger) | Exécution d'une requête POST (Swagger) |
-| :---: | :---: |
-| ![Swagger Get By ID](images/5.png) | ![Swagger Post Execution](images/6.png) |
+| Méthode | Endpoint | Action |
+| --- | --- | --- |
+| GET | `/api/bankAccounts` | Lister les comptes |
+| GET | `/api/bankAccounts/{id}` | Consulter un compte |
+| POST | `/api/bankAccounts` | Créer un compte |
+| PUT | `/api/bankAccounts/{id}` | Modifier un compte |
+| DELETE | `/api/bankAccounts/{id}` | Supprimer un compte |
 
----
+## Démarche DevSecOps
 
-## 5. Projections Spring Data REST
-Spring Data REST permet d'exposer directement les repositories tout en contrôlant les formats de sortie grâce aux projections.
+| Contrôle | Outil | État |
+| --- | --- | --- |
+| Modélisation des menaces | STRIDE | À faire |
+| Pipeline CI/CD | GitHub Actions | À faire |
+| Analyse statique (SAST) | Semgrep | À faire |
+| Détection des secrets | Gitleaks | À faire |
+| Analyse des dépendances et de l'image | Trivy | À faire |
+| Inventaire logiciel (SBOM) | Syft, CycloneDX | À faire |
+| Provenance des artefacts | GitHub Artifact Attestations | À faire |
 
-* **Recherche par type de compte (`findByType`) :**
-
-![Recherche par type](images/8.png)
-
-* **Utilisation d'une projection personnalisée (`projection=p1`) :**
-
-![Projection P1](images/9.png)
-
----
-
-## 6. API GraphQL & Gestion des Erreurs
-L'API GraphQL offre une flexibilité totale dans la récupération des données à travers des requêtes ciblées et des mutations sécurisées.
-
-* **Récupération de la liste des comptes :**
-
-![GraphQL Accounts List](images/14.png)
-
-* **Recherche d'un compte par son identifiant (`bankAccountById`) :**
-
-![GraphQL Account By ID](images/15.png)
-
-* **Gestion personnalisée des erreurs GraphQL (ID introuvable ou invalide) :**
-
-|      Erreur Interne (ID non trouvé)      |     Message d'Erreur Personnalisé      |
-|:----------------------------------------:|:--------------------------------------:|
-| ![GraphQL Internal Error](images/12.png) | ![GraphQL Custom Error](images/13.png) |
