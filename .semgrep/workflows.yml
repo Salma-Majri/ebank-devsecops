@@ -1,0 +1,19 @@
+rules:
+  - id: workflow-write-all
+    languages: [yaml]
+    severity: ERROR
+    message: Permissions excessives (write-all). Appliquer le moindre privilège.
+    paths:
+      include: ["**/.github/workflows/*"]
+    pattern: "permissions: write-all"
+  - id: workflow-action-non-epinglee
+    languages: [yaml]
+    severity: ERROR
+    message: Action non épinglée. Référencer le SHA complet du commit.
+    paths:
+      include: ["**/.github/workflows/*"]
+    patterns:
+      - pattern: "uses: $ACTION"
+      - metavariable-regex:
+          metavariable: $ACTION
+          regex: ^(?!\./)(?!.*@[0-9a-f]{40}$).*
