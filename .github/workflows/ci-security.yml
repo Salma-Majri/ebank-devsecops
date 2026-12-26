@@ -41,3 +41,26 @@ jobs:
           name: ebank-jar
           path: target/*.jar
           if-no-files-found: error
+
+
+  sast:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Installer Semgrep
+        run: pipx install semgrep==1.190.0
+
+      - name: Analyse SAST (bloquante)
+        run: semgrep scan --config p/java --config .semgrep --error --metrics=off --sarif-output=semgrep.sarif
+
+      - name: Publier le rapport
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: rapport-semgrep
+          path: semgrep.sarif

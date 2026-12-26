@@ -1,0 +1,10 @@
+rules:
+  - id: sql-jpql-concatenation
+    languages: [java]
+    severity: ERROR
+    message: Requête SQL/JPQL construite par concaténation. Utiliser une requête paramétrée.
+    pattern-either:
+      - pattern: $EM.createQuery("..." + $X, ...)
+      - pattern: $EM.createNativeQuery("..." + $X, ...)
+      - pattern: $EM.createQuery($S + $X, ...)
+      - pattern: $EM.createNativeQuery($S + $X, ...)
