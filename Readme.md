@@ -8,7 +8,7 @@
 ![Swagger](https://img.shields.io/badge/Swagger-OpenAPI-85EA2D?style=flat-square&logo=swagger&logoColor=black)
 ![JUnit 5](https://img.shields.io/badge/JUnit-5-25A162?style=flat-square&logo=junit5&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-Container-2496ED?style=flat-square&logo=docker&logoColor=white)
-![GitHub Actions](https://img.shields.io/badge/GitHub_Actions-%C3%80_venir-lightgrey?style=flat-square&logo=githubactions&logoColor=white)
+![CI Security](https://github.com/Salma-Majri/ebank-devsecops/actions/workflows/ci-security.yml/badge.svg)
 
 **Université Hassan II de Casablanca**
 **École Normale Supérieure de l'Enseignement Technique (ENSET) Mohammedia**
@@ -76,11 +76,10 @@ docker run --rm -p 8081:8081 ebank
 
 | Contrôle | Outil | État |
 | --- | --- | --- |
-| Modélisation des menaces | STRIDE | À faire |
-| Pipeline CI/CD | GitHub Actions | À faire |
-| Analyse statique (SAST) | Semgrep | À faire |
-| Détection des secrets | Gitleaks | À faire |
+| Modélisation des menaces | STRIDE | Fait |
+| Pipeline CI/CD | GitHub Actions | Fait |
+| Analyse statique (SAST) | Semgrep | Fait |
+| Détection des secrets | Gitleaks | Fait |
 | Analyse des dépendances et de l'image | Trivy | À faire |
 | Inventaire logiciel (SBOM) | Syft, CycloneDX | À faire |
 | Provenance des artefacts | GitHub Artifact Attestations | À faire |
-
