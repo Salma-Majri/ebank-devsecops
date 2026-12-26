@@ -25,7 +25,7 @@ public class AccountServiceImpl implements AccountService {
 
     @Override
     public BankAccountResponseDTO addAccount(BankAccountRequestDTO bankAccountDTO) {
-        //validateBalance(bankAccountDTO.getBalance());
+        validateBalance(bankAccountDTO.getBalance());
 
         BankAccount bankAccount = BankAccount.builder()
                 .id(UUID.randomUUID().toString())
