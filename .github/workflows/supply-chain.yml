@@ -1,0 +1,65 @@
+name: Supply Chain
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  sca:
+    name: SCA Trivy
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Tester la politique SCA
+        run: python3 -B .github/scripts/test_sca_gate.py
+
+      - name: Inventorier les dépendances Maven, tests inclus
+        run: |
+          mkdir -p "$RUNNER_TEMP/sca"
+          JAVA_HOME="$JAVA_HOME_17_X64" ./mvnw -B -ntp \
+            org.cyclonedx:cyclonedx-maven-plugin:2.9.1:makeBom \
+            -DincludeTestScope=true -DoutputFormat=json \
+            -DoutputDirectory="$RUNNER_TEMP/sca"
+
+      - name: Analyser le POM et ses dépendances
+        env:
+          TRIVY_IMAGE: aquasec/trivy@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36 # 0.77.0
+        run: |
+          set -eo pipefail
+          trivy() {
+            docker run --rm \
+              -v "$RUNNER_TEMP/trivy-cache:/root/.cache/trivy" \
+              -v "$RUNNER_TEMP/sca:/out" \
+              -v "$GITHUB_WORKSPACE/pom.xml:/src/pom.xml:ro" \
+              -v "$HOME/.m2/repository:/root/.m2/repository:ro" \
+              "$TRIVY_IMAGE" "$@"
+          }
+          trivy fs --scanners vuln --include-dev-deps --no-progress \
+            --format json --output /out/trivy.json /src/pom.xml \
+            2>&1 | tee "$RUNNER_TEMP/sca/scan.log"
+          trivy sbom --skip-db-update --format json \
+            --output /out/complet.json /out/bom.json \
+            2>&1 | tee "$RUNNER_TEMP/sca/inventaire.log"
+
+      - name: Security Gate SCA (HIGH, CRITICAL ou gravité inconnue)
+        run: python3 .github/scripts/sca_gate.py "$RUNNER_TEMP/sca"
+
+      - name: Archiver les résultats et journaux Trivy
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: trivy-sca
+          path: ${{ runner.temp }}/sca/
+          if-no-files-found: error
+          retention-days: 30
