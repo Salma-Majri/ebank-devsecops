@@ -63,3 +63,39 @@ jobs:
           path: ${{ runner.temp }}/sca/
           if-no-files-found: error
           retention-days: 30
+
+  sbom:
+    name: SBOM Syft
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Construire le JAR et exporter l'arbre Maven
+        run: |
+          mkdir -p "$RUNNER_TEMP/sbom"
+          JAVA_HOME="$JAVA_HOME_17_X64" ./mvnw -B -ntp package -DskipTests dependency:tree \
+            -DoutputType=json -DoutputFile="$RUNNER_TEMP/sbom/maven.json"
+          sha256sum target/*.jar > "$RUNNER_TEMP/sbom/jar.sha256"
+          echo "$GITHUB_SHA" > "$RUNNER_TEMP/sbom/commit.txt"
+
+      - name: Inventorier le JAR Spring Boot au format CycloneDX
+        env:
+          SYFT_IMAGE: anchore/syft@sha256:1be4f32a53fdf0e20751603b88a26853044648089a017cc5cad7f5778a9fda03 # v1.58.0
+        run: |
+          jar=$(realpath target/*.jar)
+          docker run --rm --network none -e SYFT_CHECK_FOR_APP_UPDATE=false \
+            -v "$jar:/in/${jar##*/}:ro" "$SYFT_IMAGE" scan "file:/in/${jar##*/}" \
+            -o cyclonedx-json > "$RUNNER_TEMP/sbom/syft.cdx.json"
+
+      - name: Archiver le SBOM et les résultats
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sbom-syft
+          path: ${{ runner.temp }}/sbom/
+          if-no-files-found: error
+          retention-days: 30
