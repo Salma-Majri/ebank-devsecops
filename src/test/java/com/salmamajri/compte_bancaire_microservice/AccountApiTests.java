@@ -53,4 +53,23 @@ class AccountApiTests {
                         .content(BODY.replace("100", "-50")))
                 .andExpect(status().isBadRequest());
     }
+
+    @Test
+    void rejectsNegativeBalanceOnUpdate() throws Exception {
+        String json = mvc.perform(post("/api/bankAccounts").contentType("application/json").content(BODY))
+                .andReturn().getResponse().getContentAsString();
+        String id = JsonPath.read(json, "$.id");
+
+        mvc.perform(put("/api/bankAccounts/" + id).contentType("application/json")
+                        .content("{\"balance\":-50}"))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void repositoriesAreNotExposed() throws Exception {
+        mvc.perform(post("/bankAccounts").contentType("application/json").content(BODY))
+                .andExpect(status().is4xxClientError());
+        mvc.perform(post("/customers").contentType("application/json").content("{\"name\":\"test\"}"))
+                .andExpect(status().is4xxClientError());
+    }
 }
