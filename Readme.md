@@ -31,7 +31,7 @@ eBank est une application de gestion de comptes bancaires. Elle sert de support 
 
 - Créer, consulter, modifier et supprimer des comptes bancaires (API REST)
 - Consulter et gérer les comptes via GraphQL
-- Refuser un solde négatif à la création d'un compte
+- Refuser un solde négatif à la création et à la modification d'un compte
 - Documenter et tester l'API avec Swagger UI
 
 ## Installation et exécution
