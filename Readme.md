@@ -86,6 +86,16 @@ docker run --rm -p 127.0.0.1:8081:8081 ebank
 | [Durcissement et contrôle de l'image](docs/docker-gates.md) | Docker, Trivy | Fait |
 | [Provenance du JAR](docs/verification-jar.md) | GitHub Artifact Attestations, GitHub CLI | Fait |
 
+### Contrôles du pipeline CI
+
+Le workflow [CI Security](.github/workflows/ci-security.yml) s'exécute sur les pull requests vers `main` et les push sur `main`.
+
+| Job GitHub Actions | Contrôle effectué | Scénario de validation |
+| --- | --- | --- |
+| `build` | Compile, exécute les tests puis construit le JAR. | [S3 · Règle métier cassée](https://github.com/Salma-Majri/ebank-devsecops/pull/7) |
+| `sast` | Analyse le code avec Semgrep et bloque les requêtes concaténées, `write-all` et les actions non épinglées. | [S1 · Injection JPQL](https://github.com/Salma-Majri/ebank-devsecops/pull/4), [S4 · Permissions excessives](https://github.com/Salma-Majri/ebank-devsecops/pull/8) (revue manuelle) et [S4 bis · Détection automatique](https://github.com/Salma-Majri/ebank-devsecops/pull/10) |
+| `secrets` | Recherche les secrets dans l'historique Git avec Gitleaks. | [S2 · Secret commité](https://github.com/Salma-Majri/ebank-devsecops/pull/6) |
+
 ### Contrôles de la chaîne logicielle
 
 Le workflow [Supply Chain](.github/workflows/supply-chain.yml) complète [CI Security](.github/workflows/ci-security.yml) sur les pull requests vers `main` et les push sur `main`.
