@@ -8,6 +8,9 @@ RUN --mount=type=cache,target=/root/.m2 ./mvnw -B -ntp package -DskipTests
 
 FROM eclipse-temurin:17-jre-alpine@sha256:2b4113ae80e31f103b284dd3bc3e008add670cf8555417b5b289fa1128f2f0a3
 WORKDIR /app
-COPY --from=build /build/target/*.jar /app/ebank.jar
+COPY --from=build --chown=0:10001 --chmod=0440 /build/target/*.jar /app/ebank.jar
+USER 10001:10001
 EXPOSE 8081
+HEALTHCHECK --interval=30s --timeout=5s --start-period=120s --retries=3 \
+  CMD ["wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8081/"]
 ENTRYPOINT ["java", "-jar", "/app/ebank.jar"]
