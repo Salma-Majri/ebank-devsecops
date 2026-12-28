@@ -122,3 +122,65 @@ jobs:
           path: ${{ runner.temp }}/sbom/
           if-no-files-found: error
           retention-days: 30
+
+  docker:
+    name: Docker Security
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      TRIVY_IMAGE: aquasec/trivy@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36 # 0.77.0
+      IMAGE: ebank-ci:${{ github.sha }}
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Tester les politiques Docker
+        run: |
+          echo "EVIDENCE=$RUNNER_TEMP/docker-security" >> "$GITHUB_ENV"
+          python3 -B .github/scripts/test_docker_gate.py
+
+      - name: Contrôler les bases avant construction
+        run: |
+          set -eo pipefail
+          mkdir -p "$EVIDENCE"
+          echo "$GITHUB_SHA" > "$EVIDENCE/commit.txt"
+          python3 -B .github/scripts/docker_bases.py 2>&1 | tee "$EVIDENCE/bases.log"
+
+      - name: Construire localement et exporter sans publier
+        run: |
+          docker build --pull --tag "$IMAGE" .
+          docker image inspect --format '{{.Config.User}}' "$IMAGE" > "$EVIDENCE/user.txt"
+          docker image inspect --format '{{.Size}}' "$IMAGE" > "$EVIDENCE/size.txt"
+          docker save -o "$RUNNER_TEMP/image.tar" "$IMAGE"
+
+      - name: Analyser le Dockerfile et l'image avec Trivy
+        run: |
+          set -eo pipefail
+          docker run --rm -v "$GITHUB_WORKSPACE/Dockerfile:/src/Dockerfile:ro" \
+            -v "$EVIDENCE:/out" "$TRIVY_IMAGE" config --format json \
+            --output /out/dockerfile.json /src/Dockerfile 2>&1 | tee "$EVIDENCE/config.log"
+          mkdir -p "$RUNNER_TEMP/raw"
+          docker run --rm -v "$RUNNER_TEMP/image.tar:/image.tar:ro" \
+            -v "$RUNNER_TEMP/raw:/out" "$TRIVY_IMAGE" image --input /image.tar \
+            --timeout 15m --scanners vuln,secret --list-all-pkgs --no-progress \
+            --format json --output /out/image.json 2>&1 | tee "$EVIDENCE/scan.log"
+          python3 -B .github/scripts/docker_evidence.py "$RUNNER_TEMP/raw/image.json" "$EVIDENCE/trivy.json"
+
+      - name: Security Gate Docker (CVE, secrets, configuration et utilisateur)
+        run: |
+          set -eo pipefail
+          python3 -B .github/scripts/docker_gate.py "$EVIDENCE" 2>&1 | tee "$EVIDENCE/gate.log"
+          docker run --rm --network none --read-only --cap-drop ALL \
+            --security-opt no-new-privileges --entrypoint id "$IMAGE" -u | tee "$EVIDENCE/uid.txt"
+          test "$(cat "$EVIDENCE/uid.txt")" = 10001
+
+      - name: Archiver les contrôles Docker même en cas de refus
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: docker-security
+          path: ${{ runner.temp }}/docker-security/
+          if-no-files-found: error
+          retention-days: 30
