@@ -6,7 +6,8 @@ COPY pom.xml ./
 COPY src/main/ src/main/
 RUN --mount=type=cache,target=/root/.m2 ./mvnw -B -ntp package -DskipTests
 
-FROM eclipse-temurin:17.0.12_7-jre-alpine@sha256:8bc1d9babb88b2ca206b3cb3533e15cd90bce3d6e7c49baf09c456538b95c65d
+# S7 : la référence doit correspondre au digest validé par docker_bases.py.
+FROM eclipse-temurin:17-jre-alpine@sha256:2b4113ae80e31f103b284dd3bc3e008add670cf8555417b5b289fa1128f2f0a3
 # Appliquer les correctifs de la branche Alpine de cette image avant de perdre les privilèges.
 RUN apk upgrade --no-cache
 WORKDIR /app
