@@ -278,6 +278,12 @@ jobs:
         run: |
           mkdir -p proof
           gh version | tee proof/gh-version.txt
+          # S8 : altérer uniquement la copie téléchargée dans ce job de laboratoire.
+          jar=(target/*.jar)
+          test "${#jar[@]}" -eq 1
+          printf '\0' >> "${jar[0]}"
+          cat signature/jar.sha256 | tee proof/attendu.sha256
+          sha256sum "${jar[0]}" | tee proof/recu.sha256
           python3 -B .github/scripts/verify_jar.py
 
       - name: Archiver les preuves de vérification
