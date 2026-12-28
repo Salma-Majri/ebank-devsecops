@@ -248,3 +248,43 @@ jobs:
           path: signature/
           if-no-files-found: error
           retention-days: 30
+
+  provenance:
+    name: JAR Provenance
+    needs: attestation
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Récupérer le vérificateur
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Télécharger le JAR
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: jar-syft
+          path: target
+
+      - name: Télécharger le bundle GitHub
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: signature-jar
+          path: signature
+
+      - name: Security Gate provenance et test de la copie modifiée
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p proof
+          gh version | tee proof/gh-version.txt
+          python3 -B .github/scripts/verify_jar.py
+
+      - name: Archiver les preuves de vérification
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: provenance-jar
+          path: proof/
+          if-no-files-found: error
+          retention-days: 30
