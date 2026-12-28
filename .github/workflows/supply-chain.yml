@@ -21,6 +21,9 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Tester la politique SCA
+        run: python3 -B .github/scripts/test_sca_gate.py
+
       - name: Inventorier les dépendances Maven, tests inclus
         run: |
           mkdir -p "$RUNNER_TEMP/sca"
