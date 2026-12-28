@@ -6,7 +6,9 @@ import com.salmamajri.compte_bancaire_microservice.entities.BankAccount;
 import com.salmamajri.compte_bancaire_microservice.mappers.AccountMapper;
 import com.salmamajri.compte_bancaire_microservice.repositories.BankAccountRepository;
 import com.salmamajri.compte_bancaire_microservice.service.AccountService;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 import java.util.Date;
 import java.util.List;
 
@@ -42,6 +44,8 @@ public class AccountRestController {
     @PutMapping("/bankAccounts/{id}")
     public BankAccount update(@PathVariable String id, @RequestBody BankAccount bankAccount){
         BankAccount account = bankAccountRepository.findById(id).orElseThrow();
+        if (bankAccount.getBalance()!=null && bankAccount.getBalance() < 0)
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Solde invalide");
         if (bankAccount.getBalance()!=null) account.setBalance(bankAccount.getBalance());
         if (bankAccount.getCreatedAt()!=null) account.setCreatedAt(new Date().getTime());
         if (bankAccount.getType()!=null) account.setType(bankAccount.getType());
