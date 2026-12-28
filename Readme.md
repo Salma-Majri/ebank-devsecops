@@ -1,14 +1,15 @@
 # eBank : DevSecOps et sécurisation de la chaîne d'approvisionnement logicielle
 
 ![Java](https://img.shields.io/badge/Java-17-ED8B00?style=flat-square&logo=openjdk&logoColor=white)
-![Spring Boot](https://img.shields.io/badge/Spring_Boot-3.2.5-6DB33F?style=flat-square&logo=springboot&logoColor=white)
+![Spring Boot](https://img.shields.io/badge/Spring_Boot-4.2.1-6DB33F?style=flat-square&logo=springboot&logoColor=white)
 ![Maven](https://img.shields.io/badge/Maven-Build-C71A36?style=flat-square&logo=apachemaven&logoColor=white)
 ![H2](https://img.shields.io/badge/H2-Database-09476B?style=flat-square)
 ![GraphQL](https://img.shields.io/badge/GraphQL-API-E10098?style=flat-square&logo=graphql&logoColor=white)
 ![Swagger](https://img.shields.io/badge/Swagger-OpenAPI-85EA2D?style=flat-square&logo=swagger&logoColor=black)
-![JUnit 5](https://img.shields.io/badge/JUnit-5-25A162?style=flat-square&logo=junit5&logoColor=white)
+![JUnit](https://img.shields.io/badge/JUnit-Tests-25A162?style=flat-square&logo=junit5&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-Container-2496ED?style=flat-square&logo=docker&logoColor=white)
 ![CI Security](https://github.com/Salma-Majri/ebank-devsecops/actions/workflows/ci-security.yml/badge.svg)
+[![Supply Chain](https://github.com/Salma-Majri/ebank-devsecops/actions/workflows/supply-chain.yml/badge.svg?branch=main)](https://github.com/Salma-Majri/ebank-devsecops/actions/workflows/supply-chain.yml)
 
 **Université Hassan II de Casablanca**
 **École Normale Supérieure de l'Enseignement Technique (ENSET) Mohammedia**
@@ -50,7 +51,7 @@ Avec Docker :
 
 ```bash
 docker build -t ebank .
-docker run --rm -p 8081:8081 ebank
+docker run --rm -p 127.0.0.1:8081:8081 ebank
 ```
 
 ## Accès
@@ -80,6 +81,23 @@ docker run --rm -p 8081:8081 ebank
 | Pipeline CI/CD | GitHub Actions | Fait |
 | Analyse statique (SAST) | Semgrep | Fait |
 | Détection des secrets | Gitleaks | Fait |
-| Analyse des dépendances et de l'image | Trivy | À faire |
-| Inventaire logiciel (SBOM) | Syft, CycloneDX | À faire |
-| Provenance des artefacts | GitHub Artifact Attestations | À faire |
+| Analyse des [dépendances Maven](docs/sca.md) | Trivy | Fait |
+| Inventaire logiciel (SBOM) | Syft, CycloneDX | Fait |
+| [Durcissement et contrôle de l'image](docs/docker-gates.md) | Docker, Trivy | Fait |
+| [Provenance du JAR](docs/verification-jar.md) | GitHub Artifact Attestations, GitHub CLI | Fait |
+
+### Contrôles de la chaîne logicielle
+
+Le workflow [Supply Chain](.github/workflows/supply-chain.yml) complète [CI Security](.github/workflows/ci-security.yml) sur les pull requests vers `main` et les push sur `main`.
+
+| Job GitHub Actions | Contrôle effectué | Scénario de validation |
+| --- | --- | --- |
+| `SCA Trivy` | Refuse les vulnérabilités HIGH, CRITICAL ou de gravité inconnue, même sans correctif disponible. | [S5 · Dépendance vulnérable](https://github.com/Salma-Majri/ebank-devsecops/pull/13) |
+| `SBOM Syft` | Génère les inventaires CycloneDX du JAR et des dépendances Maven, puis vérifie leur couverture. | [Tests de couverture](.github/scripts/test_sbom.py) |
+| `Docker Security` | Vérifie les bases épinglées, leur âge, les résultats Trivy et l’UID effectif `10001`. | [S6 · Exécution root](https://github.com/Salma-Majri/ebank-devsecops/pull/17) et [S7 · Image ancienne](https://github.com/Salma-Majri/ebank-devsecops/pull/18) |
+| `JAR Attestation` | Signe une attestation de provenance associée à l’empreinte SHA-256 du JAR. | [Procédure de vérification](docs/verification-jar.md) |
+| `JAR Provenance` | Vérifie l’empreinte, le dépôt, le workflow et le commit, puis confirme le rejet d’une copie modifiée. | [S8 · JAR modifié](https://github.com/Salma-Majri/ebank-devsecops/pull/20) |
+
+### Vérifier un JAR issu de main
+
+Dans [GitHub Actions](https://github.com/Salma-Majri/ebank-devsecops/actions/workflows/supply-chain.yml), sélectionner une exécution réussie sur `main` et relever son commit. Télécharger `jar-syft` et `signature-jar` **depuis cette même exécution**, puis suivre le [guide de vérification avec GitHub CLI](docs/verification-jar.md). Le JAR produit séparément par CI Security peut avoir le même nom et une empreinte différente.
