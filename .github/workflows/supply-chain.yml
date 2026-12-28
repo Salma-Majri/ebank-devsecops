@@ -91,6 +91,9 @@ jobs:
             -v "$jar:/in/${jar##*/}:ro" "$SYFT_IMAGE" scan "file:/in/${jar##*/}" \
             -o cyclonedx-json > "$RUNNER_TEMP/sbom/syft.cdx.json"
 
+      - name: Vérifier les bibliothèques embarquées et identifier les dépendances
+        run: python3 .github/scripts/sbom_inventory.py "$RUNNER_TEMP/sbom" target/*.jar
+
       - name: Archiver le SBOM et les résultats
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
