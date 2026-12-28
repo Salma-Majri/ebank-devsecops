@@ -74,6 +74,9 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Tester les contrôles de couverture du SBOM
+        run: python3 -B .github/scripts/test_sbom.py
+
       - name: Construire le JAR et exporter l'arbre Maven
         run: |
           mkdir -p "$RUNNER_TEMP/sbom"
