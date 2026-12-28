@@ -49,7 +49,10 @@ jobs:
             --output /out/complet.json /out/bom.json \
             2>&1 | tee "$RUNNER_TEMP/sca/inventaire.log"
 
-      - name: Archiver le JSON et le journal Trivy
+      - name: Security Gate SCA (HIGH, CRITICAL ou gravité inconnue)
+        run: python3 .github/scripts/sca_gate.py "$RUNNER_TEMP/sca"
+
+      - name: Archiver les résultats et journaux Trivy
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

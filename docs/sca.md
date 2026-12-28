@@ -28,3 +28,18 @@ Un correctif est documenté pour chaque ligne. Préférer les versions
 coordonnées par le parent Maven. En cas d'absence future de correctif,
 conserver la priorité, examiner les mesures compensatoires et suivre l'avis
 éditeur. Aucune priorité ne dispense du contrôle CI.
+
+## Politique du job SCA Trivy
+
+Le gate échoue dès une alerte HIGH, CRITICAL ou de gravité inconnue,
+avec ou sans correctif. LOW et MEDIUM restent visibles dans les JSON.
+Les deux scans utilisent la même base et sont évalués séparément pour
+éviter de sommer les alertes communes. Une erreur de scan, un JSON absent,
+un résultat sans Spring Boot ou un composant CycloneDX absent de l'analyse
+complémentaire entraîne aussi un échec. Les résultats disponibles sont
+archivés pendant 30 jours même en cas de blocage.
+
+Le lecteur POM de Trivy 0.77.0 omet les dépendances Maven de test et
+Lombok dans ce projet malgré --include-dev-deps. La seconde analyse
+contrôle donc les coordonnées et versions résolues par Maven, tests inclus.
+Seul le scan POM sert à la comparaison historique.
