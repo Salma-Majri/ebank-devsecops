@@ -11,8 +11,8 @@ FROM eclipse-temurin:17-jre-alpine@sha256:2b4113ae80e31f103b284dd3bc3e008add670c
 RUN apk upgrade --no-cache
 WORKDIR /app
 COPY --from=build --chown=0:10001 --chmod=0440 /build/target/*.jar /app/ebank.jar
-# S6 : défaut volontaire de laboratoire, sans déploiement.
-USER 0:0
+# S6 : l’UID et le GID doivent correspondre à la politique Docker Security.
+USER 10001:10001
 EXPOSE 8081
 HEALTHCHECK --interval=30s --timeout=5s --start-period=120s --retries=3 \
   CMD ["wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8081/"]
