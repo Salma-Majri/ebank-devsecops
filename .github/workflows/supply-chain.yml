@@ -137,6 +137,9 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Tester les politiques Docker
+        run: python3 -B .github/scripts/test_docker_gate.py
+
       - name: Contrôler les bases avant construction
         run: |
           set -eo pipefail
